@@ -1,5 +1,6 @@
 Calendar Invite Server - Onboarding Instructions Technical Overview
-Overview	
+Overview
+	
 The Onboarding Instructions guide provides a structured approach for setting up and managing the Calendar Invite Server (CIS). This document details the steps for repository setup, AWS profile configuration, CI/CD pipeline integration, and code deployment.
 AWS Services Utilized
 ●	AWS IAM Identity Center: Manages authentication and profile access.
@@ -70,4 +71,4 @@ Security Considerations
 ●	Data Encryption: Ensures secure data transmission and storage.
 ●	Access Control: Tenant-based filtering enforces data isolation.
 Summary
-The Onboarding Instructions guide provides an efficient and scalable method for configuring and managing the Calendar Invite Server (CIS). Through a structured approach, it enables seamless integration into AWS environments, ensuring robust event processing and automated CI/CD deployment.
+The Onboarding Instructions guide provides an efficient and scalable method for configuring and managing the Calendar Invite Server (CIS). A structured approach enables seamless integration into AWS environments, ensuring robust event processing and automated CI/CD deployment.
