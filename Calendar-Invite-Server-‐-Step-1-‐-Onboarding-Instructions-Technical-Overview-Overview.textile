@@ -57,9 +57,9 @@ calendar-invite-event-management/	Event processing and calendar logic.
 calendar-invite-shared-library/	Common shared functions and utilities.
 Event Processing Flow
 1.	Email Handling:
-○	SES receives an email and stores it in S3.
+○	SES receives a calendar invite and stores it in S3.
 2.	Event Notification:
-○	SNS triggers a SQS queue, passing event data.
+○	SNS triggers a SQS queue, passing calendar invite event data.
 3.	Lambda Processing:
 ○	Lambda retrieves SQS messages and updates DynamoDB.
 ○	Triggers notifications via SES.
