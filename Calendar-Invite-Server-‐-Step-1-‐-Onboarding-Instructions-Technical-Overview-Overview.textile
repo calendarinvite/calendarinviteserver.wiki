@@ -1,7 +1,6 @@
 Calendar Invite Server - Onboarding Instructions Technical Overview
-Overview
-	
-The Onboarding Instructions guide provides a structured approach for setting up and managing the Calendar Invite Server (CIS). This document details the steps for repository setup, AWS profile configuration, CI/CD pipeline integration, and code deployment.
+Overview	
+The Onboarding Instructions guide provides a structured approach for setting up and managing the Calendar Invite Server (CIS). This document details the necessary steps for repository setup, AWS profile configuration, CI/CD pipeline integration, and code deployment.
 AWS Services Utilized
 ●	AWS IAM Identity Center: Manages authentication and profile access.
 ●	AWS S3: Stores event data and email notifications.
@@ -56,7 +55,6 @@ calendar-invite-cicd/	Core infrastructure and deployment configurations.
 calendar-invite-dashboard/	Dashboard UI and supporting services.
 calendar-invite-event-management/	Event processing and calendar logic.
 calendar-invite-shared-library/	Common shared functions and utilities.
-
 Event Processing Flow
 1.	Email Handling:
 ○	SES receives an email and stores it in S3.
@@ -65,7 +63,6 @@ Event Processing Flow
 3.	Lambda Processing:
 ○	Lambda retrieves SQS messages and updates DynamoDB.
 ○	Triggers notifications via SES.
-
 Security Considerations
 ●	IAM Role Restrictions: Access is limited to authorized roles.
 ●	Data Encryption: Ensures secure data transmission and storage.
