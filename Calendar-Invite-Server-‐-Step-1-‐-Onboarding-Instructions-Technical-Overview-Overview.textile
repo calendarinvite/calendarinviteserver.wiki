@@ -1,3 +1,5 @@
+Feb 24 - Validate Pull Request
+
 Calendar Invite Server - Onboarding Instructions Technical Overview
 Overview	
 The Onboarding Instructions guide provides a structured approach for setting up and managing the Calendar Invite Server (CIS). This document details the necessary steps for repository setup, AWS profile configuration, CI/CD pipeline integration, and code deployment.
