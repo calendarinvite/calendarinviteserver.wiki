@@ -1,0 +1,58 @@
+3-Update Event Attendee Record - Technical Overview
+Overview
+The Update Event Attendee Record function in the Calendar Invite Server (CIS) updates attendee records based on RSVP responses. It ensures that event participation status is accurately maintained and statistics are updated accordingly.
+AWS Services Utilized
+●	AWS Lambda: Handles RSVP response processing.
+●	Amazon SQS (Simple Queue Service): Manages attendee update requests.
+●	Amazon DynamoDB: Stores and updates attendee records.
+Functionality Breakdown
+1. Event Processing Flow
+1.	Trigger: The function is triggered by an SQS event notification.
+2.	Retrieve Attendee Record:
+○	Queries DynamoDB to fetch existing attendee details.
+3.	Determine Update Action:
+○	If the RSVP status has changed, update the record.
+○	If the attendee does not exist, create a new record.
+4.	Update Event Statistics:
+○	Modify event and organizer statistics based on the new RSVP status.
+5.	Cleanup:
+○	Deletes successfully processed messages from SQS.
+2. Key Functions
+lambda_handler(event, _)
+●	Iterates through each record in the SQS event.
+●	Calls process_request_from to update the attendee record.
+process_request_from(record)
+●	Extracts RSVP details from the request.
+●	Queries DynamoDB to fetch the attendee record.
+●	Updates the attendee record and event statistics if necessary.
+●	Deletes the processed message from SQS.
+update_event_attendee_record_with(event_reply)
+●	Checks if the attendee’s RSVP status has changed.
+●	Updates the record if a change is detected.
+●	Creates a new attendee record if none exists.
+get_current_attendee_record_for(event_reply)
+●	Queries DynamoDB to retrieve the attendee’s current status.
+submit_updated_event_attend_record_for(event_reply, previous_status)
+●	Updates the attendee record and modifies event statistics accordingly.
+submit_shared_event_attend_record_for(event_reply)
+●	Creates a new attendee record if the RSVP response is from a shared invitation.
+delete_successfully_processed_sqs(message)
+●	Removes successfully processed messages from SQS to prevent retries.
+3. Data Handling
+DynamoDB Records
+●	Attendee Record:
+○	pk: event#<uid>
+○	sk: attendee#<email>
+○	Stores attendee RSVP status and history.
+●	Event Statistics:
+○	Tracks the number of RSVP responses by status.
+Environmental Variables Used
+●	REGION: AWS Region for execution.
+●	DYNAMODB_TABLE: Name of the DynamoDB table.
+●	SQS_URL: URL of the SQS queue for processing attendee updates.
+Error Handling
+●	Invalid RSVP Requests: If a required field is missing, the request is logged and skipped.
+●	DynamoDB Update Failures: Logged for troubleshooting but do not halt execution.
+●	Exception Logging: Logs errors to facilitate debugging.
+Summary
+The Update Event Attendee Record function ensures that RSVP responses are accurately reflected in the event database. By leveraging AWS Lambda, SQS, and DynamoDB, this function automates the update process while maintaining data integrity.
