@@ -1,0 +1,76 @@
+27- Get New Event Invite from API - Technical Overview
+Overview
+The Get New Event Invite from API function in the Calendar Invite Server (CIS) Dashboard processes incoming event invite requests from external sources. It validates the request, extracts the required data, and queues the invite for processing via AWS SNS.
+AWS Services Utilized
+●	AWS Lambda: Handles API requests for processing new event invites.
+●	Amazon SNS (Simple Notification Service): Queues event invite requests for processing.
+Functionality Breakdown
+1. Event Processing Flow
+1.	Trigger:
+
+○	The function is invoked via an API Gateway request.
+○	Extracts relevant parameters from the request.
+2.	Validate Request Data:
+
+○	Checks for a valid email and UID.
+○	Ensures the request origin is from a recognized source.
+3.	Extract Invite Data:
+
+○	Retrieves the UID, email, attendee name, landing page, and origin.
+○	Assigns default values where necessary.
+4.	Queue Invite for Processing:
+
+○	Publishes the request to AWS SNS for further handling.
+○	Redirects the requestor to the defined landing page.
+2. Key Functions
+lambda_handler(event, _)
+●	Extracts the event request from the API call.
+●	Calls get_event_invite_from_api(request) to process the invite.
+●	Returns an appropriate HTTP response based on processing results.
+get_event_invite_from_api(request)
+●	Validates the request format.
+●	Calls queue_invite_for_processing(request_data) if valid.
+●	Returns HTTP 400 if validation fails.
+request_is_valid(request)
+●	Validates request parameters:
+○	Ensures the email format is valid.
+○	Confirms UID structure using regex.
+○	Checks if the request origin is in the valid origins list.
+valid_origins()
+●	Returns a tuple of accepted request origins including:
+○	api, bulk, convertkit, emailcta, hubspot, klaviyo, landingpage, mailchimpcta, sendgrid, webform, wix, zoho, and others.
+get_request_values_from(request)
+●	Extracts required request parameters (uid, email, name, origin).
+●	Retrieves the landing page URL, defaulting to a pre-defined value if missing.
+●	Assigns default values for missing attributes.
+get_landing_page_from(request)
+●	Extracts the landing page URL from the request.
+●	Ensures URLs start with http:// or https://, defaulting to http:// if missing.
+queue_invite_for_processing(request)
+●	Prepares an SNS message containing the event invite request.
+●	Publishes the message to AWS SNS (NEW_EVENT_INVITE_REQUEST).
+●	Redirects the requestor to the landing page.
+3. Data Handling
+Request Parameters
+●	Required:
+○	pathParameters["uid"]: Unique event identifier.
+○	queryStringParameters["email"]: Organizer’s email address.
+●	Optional:
+○	queryStringParameters["name"]: Attendee name (defaults to customer).
+○	queryStringParameters["origin"]: Origin of the request (defaults to api).
+○	queryStringParameters["landing"]: Redirect URL (defaults to predefined value).
+4. Environmental Variables Used
+Variable	Description
+REGION	AWS Region for execution.
+NEW_EVENT_INVITE_REQUEST	SNS topic ARN for queuing new event invites.
+LOG_LEVEL	Logging verbosity level.
+Error Handling
+●	Invalid Request Parameters:
+○	Returns HTTP 400 if the email or UID is invalid.
+○	Logs invalid requests for debugging.
+●	SNS Publishing Failures:
+○	Logs failures but allows request processing to continue.
+●	Unhandled Exceptions:
+○	Logs errors for investigation without exposing sensitive details.
+Summary
+The Get New Event Invite from API function ensures a secure and efficient way to queue event invites for processing. By leveraging AWS Lambda and SNS, it supports scalable and automated event invite handling within the CIS Dashboard.
