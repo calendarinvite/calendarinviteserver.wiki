@@ -1,0 +1,65 @@
+30- Calendar Invite Server (CIS) API Overview
+Introduction
+The Calendar Invite Server (CIS) provides a set of APIs designed to facilitate the creation, management, and tracking of calendar invites. These APIs are structured into functional categories based on their purpose, including Event, Organizer, System, and Statistics. Each API follows RESTful principles, utilizing AWS API Gateway and Lambda for processing requests.
+Authentication & Security
+●	Some APIs require an API key for access, ensuring secure usage.
+●	AWS IAM roles manage access permissions, restricting data exposure.
+●	Authentication is handled using AWS API Gateway security policies.
+API Categories
+1. Event API
+The Event API handles event-related operations, such as retrieving event summaries, managing invites, and generating event-based reports.
+Endpoints:
+●	GET /event/{uid} - Retrieves event summary details.
+●	GET /event/{uid}/invite - Fetches new event invite information.
+●	GET /event/{uid}/report - Generates an event attendee report.
+●	GET /event/{uid}/statistics - Returns event-level statistical data.
+●	GET /event/{uid}/attendees - Provides a sanitized attendee report.
+Integration Type: AWS Proxy (some direct AWS integrations for DynamoDB queries)
+2. Organizer API
+The Organizer API focuses on managing event organizers and their related data.
+Endpoints:
+●	GET /organizer/{organizer}/events - Fetches a list of events managed by a specific organizer.
+●	GET /shadow/organizer/{organizer}/events - Retrieves legacy event data.
+●	GET /shadow/organizer/{organizer}/statistics - Provides analytics on organizer-level events.
+Integration Type: AWS Proxy and direct AWS integrations
+3. System API
+The System API provides administrative access to CIS-wide event data.
+Endpoints:
+●	GET /system/events - Retrieves all events across the system.
+●	GET /system/statistics - Fetches system-wide statistics and insights.
+Integration Type: AWS Proxy and direct AWS integrations
+4. Statistics API
+This API provides statistical insights across various levels, including event, organizer, and system-wide reports.
+Endpoints:
+●	GET /event/{uid}/statistics - Event-specific statistics.
+●	GET /shadow/organizer/{organizer}/statistics - Organizer-level analytics.
+●	GET /system/statistics - System-wide statistical data.
+Integration Type: AWS integrations for DynamoDB queries
+5. Order API (Shopify Integration)
+●	POST /order - Processes Shopify orders for CIS usage.
+Integration Type: AWS Proxy
+
+API Request & Response Formats
+All API requests use JSON for request bodies (where applicable) and JSON responses.
+Example Request:
+GET /event/{uid}/statistics HTTP/1.1
+Host: api.calendarinviteserver.com
+x-api-key: YOUR_API_KEY
+
+Example Response:
+{
+  "event_id": "12345",
+  "attendee_count": 150,
+  "rsvp_confirmed": 120,
+  "rsvp_declined": 10,
+  "rsvp_pending": 20
+}
+Error Handling
+CIS APIs return standard HTTP status codes:
+●	200 OK – Successful request
+●	400 Bad Request – Invalid input parameters
+●	401 Unauthorized – Missing or invalid API key
+●	404 Not Found – Requested resource does not exist
+●	500 Internal Server Error – Unexpected server issue
+Conclusion
+The CIS API suite provides powerful tools for managing event invitations, tracking attendance, and analyzing event data. With a structured RESTful approach and AWS integration, these APIs ensure efficiency, security, and scalability for enterprise users.
