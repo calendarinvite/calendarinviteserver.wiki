@@ -1,0 +1,61 @@
+Overview
+The Send Event Invite function in the Calendar Invite Server (CIS) is responsible for processing and sending calendar invitations to attendees. It ensures that each invitee receives a properly formatted iCal invite while tracking event statistics.
+AWS Services Utilized
+●	AWS Lambda: Handles event invite processing.
+●	Amazon SES (Simple Email Service): Sends calendar invites to attendees.
+●	Amazon SQS (Simple Queue Service): Manages event invite requests.
+●	Amazon DynamoDB: Stores attendee records and event statistics.
+Functionality Breakdown
+1. Event Processing Flow
+1.	Trigger: The function is triggered by an SQS event notification.
+2.	Extract Invite Details:
+○	Retrieves invite data from the SQS message.
+○	Checks if the attendee has already been sent an invite.
+3.	Send Invite:
+○	Generates a properly formatted iCal invitation.
+○	Sends the invite via SES.
+4.	Update Event Records:
+○	Stores invitee details in DynamoDB.
+○	Updates invite statistics for the event.
+5.	Cleanup:
+○	Deletes successfully processed messages from SQS.
+2. Key Functions
+lambda_handler(event, _)
+●	Iterates through each record in the SQS event.
+●	Calls process_request_from to handle each invitation.
+process_request_from(record)
+●	Extracts invitee details.
+●	Checks if the invitee has already been sent an invite.
+●	Sends an invite if necessary.
+●	Deletes the processed message from SQS.
+attendee_has_not_been_sent(event_invite)
+●	Checks DynamoDB to verify if the attendee has already been invited.
+send_invite_to_attendee(invite)
+●	Formats and sends an iCal invite via SES.
+get_ical_for(invite)
+●	Generates an iCal formatted invite.
+create_record_of_attendee(invite)
+●	Stores the invitee’s information in DynamoDB.
+●	Updates event statistics and invite limits.
+delete_successfully_processed_sqs(message)
+●	Removes successfully processed messages from SQS to prevent retries.
+3. Data Handling
+DynamoDB Records
+●	Attendee Record:
+○	pk: event#<uid>
+○	sk: attendee#<email>
+○	Stores attendee information, RSVP status, and history.
+●	Event Statistics:
+○	Tracks the number of invites sent, RSVP responses, and other key metrics.
+Environmental Variables Used
+●	REGION: AWS Region for execution.
+●	DYNAMODB_TABLE: Name of the DynamoDB table.
+●	SENDER: Email address used for sending invites.
+●	RSVP_EMAIL: Email used for collecting RSVP responses.
+●	SQS_URL: URL of the SQS queue for processing event invites.
+Error Handling
+●	Duplicate Invites: If an invitee has already been sent an invite, no duplicate is sent.
+●	Email Sending Failures: Logged for troubleshooting but do not halt execution.
+●	Exception Logging: Logs errors to facilitate debugging.
+Summary
+The Send Event Invite function enables efficient handling of event invitations. It integrates with AWS Lambda, SES, SQS, and DynamoDB to send calendar invites, track invitations, and update event statistics.
