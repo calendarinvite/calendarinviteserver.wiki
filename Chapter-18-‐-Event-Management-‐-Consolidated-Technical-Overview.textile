@@ -1,0 +1,70 @@
+18 Event Management - Consolidated Technical Overview
+Overview
+The Event Management module in the Calendar Invite Server (CIS) provides a comprehensive set of functions for handling events, invites, cancellations, updates, and attendee management. This module ensures the efficient creation, modification, and processing of events and related invitations while maintaining data integrity and enforcing validation rules.
+AWS Services Utilized
+●	AWS Lambda: Handles event management processing.
+●	Amazon SQS (Simple Queue Service): Manages event-related requests in a queue.
+●	Amazon DynamoDB: Stores and updates event and attendee records.
+●	Amazon SNS (Simple Notification Service): Publishes notifications for event-related actions.
+●	Amazon SES (Simple Email Service): Sends event invitations, cancellations, and updates.
+Core Functionalities
+1. Event Creation & Verification
+●	Create New Event Record: Processes and stores new event details in DynamoDB.
+●	Verify New Event Invite Request: Ensures event invitations are authorized before being sent.
+2. Event Invite Management
+●	Send Event Invite: Sends calendar invites via SES.
+●	Send Bulk Event Invites: Processes and sends bulk invitations for events.
+●	Get New Bulk Event Invites from Email: Extracts event invite details from emails and processes them.
+●	Get New Event Request from Email: Handles new event requests received via email.
+●	Notify Organizer of Successful Event Creation: Confirms to the organizer that an event has been successfully created.
+3. Event Update & Cancellation
+●	Update Event: Modifies event details and sends notifications of changes.
+●	Send Event Update: Notifies attendees about event modifications.
+●	Send Event Cancellation: Sends cancellation notices to attendees.
+●	Stage Attendees for Updated Event: Identifies attendees who need to be notified of an event update.
+●	Stage Attendees for Cancelled Event: Prepares cancellation notifications for all attendees of a cancelled event.
+4. RSVP & Attendee Management
+●	Get New Event Reply from Email: Processes attendee responses (RSVPs) received via email.
+●	Update Event Attendee Record: Updates attendee RSVP statuses in DynamoDB.
+●	Notify Organizer of Failed Event Creation: Alerts the organizer if an event fails to be created.
+●	Notify Organizer of Event Limit Reached: Informs the organizer when they exceed their event creation limit.
+●	Notify Organizer of Successful Enrollment: Confirms an organizer’s enrollment, typically for subscription-based services.
+Workflow Overview
+1.	Event Creation
+○	A new event is created and verified.
+○	Invitations are sent to attendees (either individually or in bulk).
+○	Organizers receive confirmation of event creation.
+2.	Event Updates & Cancellations
+○	Updates to event details trigger notifications to attendees.
+○	Cancellations result in staged notifications for all attendees.
+3.	RSVP & Attendee Management
+○	Attendee responses are processed and recorded in DynamoDB.
+○	Organizer notifications are triggered based on event status (success, failure, or limits reached).
+4.	Email-Based Processing
+○	Event requests and RSVP responses can be handled via email integrations.
+○	Bulk event invites can be processed from CSV attachments in emails.
+Data Handling & Validation
+●	DynamoDB Records
+○	Event Record (event#<uid>) tracks event details, timestamps, and status.
+○	Attendee Record (attendee#<email>) stores attendee details and RSVP history.
+○	Organizer Statistics (organizer#<email>) maintains records of event creation limits and invite statistics.
+●	Validation Steps
+○	Ensures organizers are authorized before sending invites.
+○	Prevents duplicate invites to the same attendee.
+○	Verifies attendee RSVP responses before updating records.
+Environmental Variables Used
+●	REGION: AWS Region for execution.
+●	DYNAMODB_TABLE: Name of the DynamoDB table.
+●	SQS_URL: URL of the SQS queue for processing event requests.
+●	NEW_EVENT_INVITE: SNS topic ARN for approved invites.
+●	EVENT_UPDATED: SNS topic ARN for event updates.
+●	EVENT_CANCELLATION_REQUEST: SNS topic ARN for event cancellations.
+●	SENDER: Email address used for sending event-related notifications.
+●	RSVP_EMAIL: Email used for collecting RSVP responses.
+Error Handling
+●	Invalid Requests: Logs issues and skips processing if required fields are missing.
+●	Authorization Failures: Prevents event invites from unauthorized organizers or suspended accounts.
+●	Processing Failures: Logs errors and retains failed messages in SQS for retry.
+●	Notification Failures: Logs issues in sending invites or updates but does not halt execution.
+Summary
+The Event Management module in CIS ensures robust handling of event lifecycle operations. By leveraging AWS Lambda, SQS, DynamoDB, SNS, and SES, this module provides automated and scalable event handling, covering creation, invitations, updates, cancellations, and RSVP tracking. These processes enable seamless coordination between event organizers and attendees while enforcing validation and security measures.
