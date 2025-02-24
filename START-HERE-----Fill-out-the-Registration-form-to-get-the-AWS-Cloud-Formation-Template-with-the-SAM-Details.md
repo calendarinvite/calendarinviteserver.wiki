@@ -1,0 +1,2 @@
+To gain access to the Python Functions in Lambda and workflows - Please signup here and win approved we will send you the ZIP file. 
+[Calendar Invite Server Signup](https://form.jotform.com/222486444430151)
