@@ -1,0 +1,50 @@
+12. Notify Organizer of Successful Enrollment - Technical Overview
+Overview
+The Notify Organizer of Successful Enrollment function was created to process a Shopify purchase/order. While not a core function of the Calendar Invite Server (CIS), it provides an automated notification mechanism when an organizer successfully enrolls via an external system such as Shopify.
+AWS Services Utilized
+●	AWS Lambda: Handles event processing and notification dispatch.
+●	Amazon SES (Simple Email Service): Sends confirmation emails to organizers.
+●	Amazon SQS (Simple Queue Service): Manages successful enrollment messages in the queue.
+●	AWS CodeCommit: Stores the email notification template.
+Functionality Breakdown
+1. Event Processing Flow
+1.	Trigger: The function is triggered by an SQS event notification.
+2.	Extract Event Details:
+○	Retrieves order details from the SQS message.
+○	Loads the email template from AWS CodeCommit.
+3.	Send Notification:
+○	Sends a confirmation email via SES to notify the organizer.
+4.	Cleanup:
+○	Deletes successfully processed messages from SQS.
+2. Key Functions
+lambda_handler(event, _)
+●	Iterates through each record in the SQS event.
+●	Calls process_request to handle the event notification.
+process_request(record)
+●	Extracts order details from the message.
+●	Loads the email template from CodeCommit.
+●	Sends the email notification to the organizer.
+●	Deletes the processed message from SQS.
+get_event_notification_template()
+●	Retrieves the email template from AWS CodeCommit.
+delete_successfully_processed_sqs(message)
+●	Removes successfully processed messages from SQS to prevent retries.
+3. Data Handling
+Email Notification Format
+●	Recipient: The email address of the organizer (mailto field).
+●	Template: Stored in AWS CodeCommit.
+●	Subject: Defined by SUBJECT environmental variable.
+●	Sender: Defined by SENDER environmental variable.
+Environmental Variables Used
+●	REGION: AWS Region for execution.
+●	SUBJECT: Subject line for the email notification.
+●	SENDER: Sender email address for notifications.
+●	SUCCESSFUL_ENROLLMENT_NOTIFICATION_EMAIL: Path to the email template in CodeCommit.
+●	CODECOMMIT_REPO: Name of the CodeCommit repository storing the template.
+●	SQS_URL: URL of the SQS queue for successful enrollment notifications.
+Error Handling
+●	Failed Email Notifications: Logged for troubleshooting, but failures do not impact CIS functionality.
+●	Missing Email Templates: If the template is unavailable, an error is logged and the message remains in SQS for retry.
+●	Exception Logging: Logs errors to facilitate debugging.
+Summary
+The Notify Organizer of Successful Enrollment function provides an automated notification mechanism for external integrations such as Shopify. While not a critical component of CIS, it enhances the user experience by confirming successful enrollments. AWS Lambda, SES, SQS, and CodeCommit are used to efficiently deliver these notifications.
