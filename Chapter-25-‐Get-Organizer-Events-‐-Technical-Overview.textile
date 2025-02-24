@@ -1,0 +1,71 @@
+25 -Get Organizer Events - Technical Overview
+Overview
+The Get Organizer Events function in the Calendar Invite Server (CIS) Dashboard retrieves all events associated with a given organizer. It processes an API request, extracts the organizer’s email, fetches event data from DynamoDB, and returns the results as a JSON response.
+AWS Services Utilized
+●	AWS Lambda: Handles API requests for retrieving organizer events.
+●	Amazon DynamoDB: Stores and retrieves event data.
+Functionality Breakdown
+1. Event Processing Flow
+1.	Trigger:
+
+○	The function is invoked via an API Gateway request.
+○	Extracts the organizer email from the request body.
+2.	Retrieve Event List:
+
+○	Queries DynamoDB to fetch events linked to the organizer.
+○	Filters results based on event timestamps.
+3.	Format Event Data:
+
+○	Converts raw DynamoDB data into a structured JSON format.
+4.	Return Response:
+
+○	Returns the formatted event list in a JSON HTTP 200 response.
+○	If an error occurs, returns HTTP 404 with an error log.
+2. Key Functions
+lambda_handler(event, _)
+●	Extracts request details.
+●	Calls get_organizer_events(request) to process the request.
+●	Returns the HTTP response with event data or an error message.
+get_organizer_events(request)
+●	Extracts the organizer’s email from the request body.
+●	Calls get_event_list(organizer) to retrieve event details.
+●	Formats the retrieved events using format_events(events).
+●	Returns the formatted list as a JSON response.
+get_event_list(organizer)
+●	Queries DynamoDB for events associated with the given organizer email.
+●	Uses a GSI (Global Secondary Index) named organizer_events to fetch records.
+●	Retrieves only events with a last_modified timestamp greater than 0.
+●	Limits query results based on the EVENT_VIEW_LENGTH environment variable.
+get_organizer(request)
+●	Extracts the organizer email from the request body.
+●	Decodes Base64-encoded requests before processing.
+format_events(events)
+●	Converts DynamoDB results into a structured JSON format.
+●	Includes fields such as:
+○	uid, mailto, organizer, status, created, dtstart, dtend, summary_html, description_html, location_html.
+invalid_request()
+●	Returns a HTTP 404 response for invalid requests.
+●	Logs errors and warning messages for debugging.
+3. Data Handling
+DynamoDB Records
+●	Event Record:
+○	pk: event#<uid>
+○	sk: event#<uid>
+○	Stores event details including timestamps, organizer email, location, and status.
+4. Environmental Variables Used
+Variable	Description
+REGION	AWS Region for execution.
+DYNAMODB_TABLE	Name of the DynamoDB table storing event records.
+EVENT_VIEW_LENGTH	Max number of events returned per request.
+LOG_LEVEL	Logging verbosity level.
+Error Handling
+●	Missing Organizer Email:
+○	Returns HTTP 404 if the request body does not contain a valid organizer email.
+○	Logs the issue for debugging.
+●	DynamoDB Query Failures:
+○	Logs errors when fetching events but does not disrupt processing.
+●	Unhandled Exceptions:
+○	Captures unexpected errors and returns an error response.
+
+Summary
+The Get Organizer Events function provides a streamlined approach for retrieving an organizer’s event history. By leveraging AWS Lambda and DynamoDB, it ensures efficient data retrieval and structured event management within the CIS Dashboard.
