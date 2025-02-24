@@ -1,0 +1,77 @@
+17. Get New Bulk Event Invites from Email - Technical Overview
+Overview
+The Get New Bulk Event Invites from Email function in the Calendar Invite Server (CIS) processes event invite requests sent via email. The function extracts attendee details from an attached CSV file, validates the sender's authorization, and queues valid invites for processing while notifying the sender of any issues.
+AWS Services Utilized
+●	AWS Lambda: Processes incoming email requests.
+●	Amazon S3: Stores and retrieves CSV files containing attendee information.
+●	Amazon DynamoDB: Manages organizer authorization and event records.
+●	Amazon SNS (Simple Notification Service): Queues valid invites for sending.
+●	Amazon SES (Simple Email Service): Sends status reports to the request sender.
+Functionality Breakdown
+1. Event Processing Flow
+1.	Trigger: The function is triggered by an SQS event linked to an S3 upload notification.
+2.	Extract Email Data:
+○	Retrieves the CSV file from S3.
+○	Extracts attendee details from the CSV file.
+○	Parses the sender's email address.
+3.	Validate Sender:
+○	Checks if the sender is an authorized bulk sender.
+○	Verifies that the sender is the organizer of the specified event.
+4.	Process Attendees:
+○	Validates each invitee's email.
+○	Groups valid and invalid invites.
+5.	Queue Valid Invites:
+○	Sends valid invites to an SNS topic for processing.
+6.	Notify Sender:
+○	Sends an SES email to the sender with a summary of accepted and rejected invites.
+2. Key Functions
+lambda_handler(event, _)
+●	Extracts the S3 file location from the event.
+●	Calls process_bulk_event_invites to handle the request.
+process_bulk_event_invites(event)
+●	Retrieves email and CSV file from S3.
+●	Validates sender authorization.
+●	Extracts and validates attendee information.
+●	Queues valid invites and logs invalid ones.
+●	Sends a status report to the sender.
+get_s3_file_location_from_sns_notification(sns_notification)
+●	Extracts the S3 bucket and file key from the notification.
+get_s3_file_content(bucket, key)
+●	Retrieves the file content from S3.
+●	Decodes the file from UTF-8-SIG format.
+get_email_request(s3_file)
+●	Parses the email headers to extract sender information.
+sender_authorized_to_send_bulk_invites(sender)
+●	Queries DynamoDB to verify if the sender is an authorized bulk sender.
+get_event_invites(sender, email_request)
+●	Parses the CSV file for attendee information.
+●	Validates each attendee’s email.
+●	Categorizes valid and invalid invites.
+queue_event_invites_for_send(event, event_invites)
+●	Publishes valid invites to SNS for processing.
+send_sender_status_of_bulk_request(sender, event_invites, invalid_invites)
+●	Sends a summary email to the sender via SES.
+3. Data Handling
+CSV File Format
+The attached CSV file should contain:
+●	uid: Unique identifier for the event.
+●	email: Attendee’s email address.
+●	name: Attendee’s name.
+DynamoDB Records
+●	Organizer Authorization:
+○	pk: organizer#<email>
+○	sk: bulk#<email>
+●	Event Record Lookup:
+○	pk: event#<uid>
+○	sk: event#<uid>
+Environmental Variables Used
+●	REGION: AWS Region for execution.
+●	THIRTYONE_TABLE: DynamoDB table storing organizer and event records.
+●	NEW_EVENT_INVITE: SNS topic ARN for sending bulk invites.
+●	SYSTEM_EMAIL: The default system email for notifications.
+Error Handling
+●	Invalid Invites: Attendees with missing or invalid details are grouped and reported back to the sender.
+●	Unauthorized Senders: Requests from unauthorized senders are logged but not processed.
+●	Exception Logging: Errors are logged to ensure traceability.
+Summary
+The Get New Bulk Event Invites from Email function streamlines the process of handling bulk event invitations by leveraging AWS Lambda, S3, DynamoDB, SNS, and SES. By validating senders, processing CSV files, and notifying organizers, the function ensures efficient and scalable event invite management.
