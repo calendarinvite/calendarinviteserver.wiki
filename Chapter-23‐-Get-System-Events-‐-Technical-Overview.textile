@@ -1,0 +1,66 @@
+23- Get System Events - Technical Overview
+Overview
+The Get System Events function in the Calendar Invite Server (CIS) Dashboard retrieves all events across the system. This function is restricted to system administrators and code committers due to its ability to access all event data.
+AWS Services Utilized
+●	AWS Lambda: Handles API requests for retrieving system-wide events.
+●	Amazon DynamoDB: Stores and retrieves event data.
+Functionality Breakdown
+1. Event Processing Flow
+1.	Trigger:
+
+○	The function is invoked via an API Gateway request.
+○	No specific organizer is required; it retrieves all system events.
+2.	Retrieve Event List:
+
+○	Queries DynamoDB to fetch all system events.
+○	Filters results based on event timestamps.
+3.	Format Event Data:
+
+○	Converts raw DynamoDB data into a structured JSON format.
+4.	Return Response:
+
+○	Returns the formatted event list in a JSON HTTP 200 response.
+2. Key Functions
+lambda_handler(event, __)
+●	Extracts request details.
+●	Calls get_system_event_list() to retrieve all system-wide events.
+●	Returns the HTTP response with event data.
+get_system_event_list()
+●	Calls get_event_records() to retrieve event details from DynamoDB.
+●	Formats the retrieved events using format_events_from(event_list).
+get_event_records()
+●	Queries DynamoDB for all system-wide events.
+●	Uses a GSI (Global Secondary Index) named system_events to fetch records.
+●	Retrieves only events with a last_modified timestamp greater than 0.
+●	Limits query results to the smaller value of EVENT_VIEW_LENGTH or MAX_EVENT_VIEW_LENGTH.
+format_events_from(event_list)
+●	Converts DynamoDB results into a structured JSON format.
+●	Includes fields such as:
+○	uid, mailto, organizer, status, created, dtstart, dtend, summary_html, description_html, location_html.
+3. Data Handling
+DynamoDB Records
+●	Event Record:
+○	pk: event#<uid>
+○	sk: event#<uid>
+○	Stores event details including timestamps, organizer email, location, and status.
+4. Environmental Variables Used
+Variable	Description
+REGION	AWS Region for execution.
+DYNAMODB_TABLE	Name of the DynamoDB table storing event records.
+EVENT_VIEW_LENGTH	Default max number of events returned per request.
+MAX_EVENT_VIEW_LENGTH	Upper limit for the number of events that can be retrieved.
+LOG_LEVEL	Logging verbosity level.
+Security Considerations
+●	This function should only be accessible to system administrators and authorized users.
+●	IAM policies should restrict access to this function to prevent unauthorized data exposure.
+●	Queries use tenant-based filtering to ensure isolation of event data.
+Error Handling
+●	Unauthorized Access:
+○	Access should be restricted via IAM roles and API Gateway authentication.
+●	DynamoDB Query Failures:
+○	Logs errors when fetching events but does not disrupt processing.
+●	Unhandled Exceptions:
+○	Captures unexpected errors and returns an error response.
+
+Summary
+The Get System Events function provides administrators with full visibility into all system-wide events within the CIS Dashboard. It leverages AWS Lambda and DynamoDB for efficient and controlled retrieval of event data, ensuring secure and structured event management.
