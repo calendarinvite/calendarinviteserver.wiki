@@ -1,0 +1,61 @@
+28 -Get Event Attendee Sanitized List - Technical Overview
+Overview
+The Get Event Attendee Sanitized List function in the Calendar Invite Server (CIS) Dashboard retrieves the list of attendees for a specified event, sanitizes personally identifiable information (PII), and returns a cleaned version of the list. This function ensures privacy while allowing event organizers to analyze attendee data.
+AWS Services Utilized
+●	AWS Lambda: Handles API requests for attendee data retrieval.
+●	Amazon DynamoDB: Stores attendee and event data.
+Functionality Breakdown
+1. Event Processing Flow
+1.	Trigger:
+
+○	The function is invoked via an API Gateway request.
+○	Extracts the event UID from event["pathParameters"]["uid"].
+2.	Retrieve Attendee Data:
+
+○	Queries DynamoDB to fetch all attendees for the event.
+3.	Sanitize Attendee Data:
+
+○	Redacts personally identifiable information (PII) from attendee names and email addresses.
+4.	Return Sanitized Data:
+
+○	Returns the cleaned attendee list as a JSON response.
+2. Key Functions
+lambda_handler(event, _)
+●	Extracts the event UID from the request.
+●	Calls get_sanitized_attendee_list_for(uid) to fetch and sanitize the attendee data.
+●	Returns an HTTP 200 response containing the sanitized attendee list.
+get_sanitized_attendee_list_for(uid)
+●	Retrieves the attendee list by calling get_attendee_list_for(uid).
+●	Calls sanitize(attendee_list) to remove sensitive information.
+●	Returns the sanitized attendee data.
+get_attendee_list_for(uid)
+●	Queries DynamoDB for attendees associated with the given event.
+●	Uses the Partition Key (pk) as event#<uid> and filters on Sort Key (sk) prefixed with attendee#.
+●	Limits results to 100 attendees per request for efficiency.
+sanitize(attendee_list)
+●	Iterates through the attendee list and applies sanitization functions:
+○	Calls sanitize_sender_from(email) to mask email addresses.
+○	Calls sanitize_attendee(name) to obfuscate attendee names.
+sanitize_sender_from(email)
+●	Redacts the email’s local part, replacing all but the first character with asterisks.
+○	Example: johndoe@example.com → j*******@example.com.
+sanitize_attendee(name)
+●	Redacts the attendee’s name, keeping only the first character visible.
+○	Example: John Doe → J*******.
+3. Data Handling
+DynamoDB Records
+●	Attendee Record:
+○	pk: event#<uid>
+○	sk: attendee#<email>
+○	Stores attendee name, email, RSVP status, origin, and event metadata.
+4. Environmental Variables Used
+Variable	Description
+REGION	AWS Region for DynamoDB.
+DYNAMODB_TABLE	Name of the DynamoDB table storing event and attendee records.
+LOG_LEVEL	Logging verbosity level.
+Error Handling
+●	Missing Event UID: If the API request does not contain a valid uid, logs an error and returns a 400 Bad Request.
+●	DynamoDB Query Failures: If the attendee list retrieval fails, logs the error but does not interrupt execution.
+●	Sanitization Issues: Ensures fallback mechanisms in case of unexpected data structures.
+Summary
+The Get Event Attendee Sanitized List function provides event organizers with a privacy-friendly way to access attendee data. By leveraging AWS Lambda and DynamoDB, it ensures efficient data retrieval while maintaining confidentiality.
