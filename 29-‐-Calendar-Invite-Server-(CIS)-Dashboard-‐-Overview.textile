@@ -1,0 +1,36 @@
+29 - Calendar Invite Server (CIS) Dashboard - Overview
+Introduction
+The Calendar Invite Server (CIS) Dashboard provides administrators and authorized users with the tools to manage, track, and process calendar invite events. This dashboard acts as a central hub for event data, offering capabilities for retrieving event details, managing attendees, handling system-wide event processing, and integrating external services such as Shopify for subscription management.
+Core Functional Areas
+The CIS Dashboard consists of several key functional areas:
+1. Event Management
+Manages the retrieval and organization of event data at multiple levels:
+●	Get Event Attendee Report – Generates a CSV report of all attendees for a given event and emails it to the event organizer.
+●	Get Event Attendee Sanitized List – Returns a privacy-compliant list of attendees with personally identifiable information (PII) masked.
+●	Get New Event Invite from API – Processes new event invites received via API, validating and queuing them for handling.
+●	Get Organizer Events – Retrieves all events associated with a specific organizer.
+●	Get Organizer Events (Legacy) – A deprecated function that follows an older method of retrieving organizer events via path parameters instead of request bodies.
+●	Get System Events – Provides system administrators with the ability to retrieve all events stored within the CIS database.
+2. Attendee and Invitation Handling
+Manages attendee information and invites across different methods:
+●	Get Event Attendee Report – Extracts attendee data, compiles it into a report, and emails it to the event organizer.
+●	Get Event Attendee Sanitized List – Returns a filtered attendee list with minimal data exposure to maintain privacy compliance.
+●	Get New Event Invite from API – Facilitates the integration of external invite sources by accepting and processing new invites.
+3. System Administration & Security
+Provides administrative functions that ensure event data integrity and access control:
+●	Get System Events – Allows system administrators to access all events within the CIS infrastructure.
+●	Get Organizer Events (Legacy) – Maintained for compatibility with older implementations but replaced with a more secure version.
+●	Logging and Monitoring – Integrated with AWS logging mechanisms for auditing and security purposes.
+4. E-Commerce Integration
+Allows for external integrations with online platforms to facilitate automated subscription handling:
+●	Process Shopify Order – Handles purchases made via Shopify, processes the subscription details, and enrolls the user into CIS automatically.
+Security Considerations
+●	Restricted Access – Some functions, such as get_system_events, are restricted to system administrators or authorized users.
+●	Data Privacy – Functions like get_event_attendee_sanitized_list ensure that sensitive attendee information is properly masked.
+●	Secure API Processing – Functions that accept external API requests validate inputs and log activities for security monitoring.
+Scalability and Future Enhancements
+●	Optimized DynamoDB Queries – Ensuring efficient data retrieval while maintaining performance.
+●	Expanded API Integrations – Future integrations could include additional event marketing tools and CRM platforms.
+●	Enhanced UI/UX – The dashboard could be extended with a web-based interface for improved user interaction.
+Conclusion
+The CIS Dashboard is a critical component of the Calendar Invite Server, providing structured access to event data, attendee management, and external integrations. It supports a wide range of use cases, from event tracking and reporting to subscription-based enrollments via Shopify. With a focus on security, scalability, and administrative control, the CIS Dashboard serves as a powerful backend for managing calendar invite interactions at scale.
