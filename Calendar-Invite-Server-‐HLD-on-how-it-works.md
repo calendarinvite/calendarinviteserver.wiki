@@ -6,10 +6,10 @@ Why Send Calendar Invites ? - Permission based Calendar Invites are better than 
 FEB 23, 2025
 
 ![](https://substackcdn.com/image/fetch/f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fb7adadd5-ef52-43a1-8f42-5cab588bddf3_1770x1071.png)
+Create,Read,Update and Delete for Calendar Invite Server (CIS) is done by the Calendar Clients of the Organizers.
 
-
-Create,Read,Update and Delete for Calendar Invite Server (CIS) is done by the Calendar Clients of the Organizers
 The Calendar Invite Pipeline for SES
+
 Sending a calendar invite to the AWS SES mailbox for the Calendar Invite Server (CIS) gets data into the pipeline and assigns an Event UID for the calendar invite data. The sender's email becomes the Organizer's Name in the Database.
 Anytime the data is changed in the organizer's Calendar Client and saved, it is resent to the AWS SES email box and updated in the Calendar Invite Server pipeline. 
 
