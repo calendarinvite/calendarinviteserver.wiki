@@ -1,6 +1,7 @@
 [AWS CALENDAR INVITE SERVER](https://www.calendarinvite.com/s/calendar-invite-server/?utm_source=substack&utm_medium=menu)
 Don't Panic - Sending Millions of Calendar Invites is permitted on AWS
-Why? - Permission based Calendar Invites are better than emails for Event based Marketing
+
+Why Send Calendar Invites ? - Permission based Calendar Invites are better than emails for Event based Marketing
 [GREG HANCHIN](https://substack.com/@calendarinvite)
 FEB 23, 2025
 
