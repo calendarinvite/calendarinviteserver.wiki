@@ -1,0 +1,68 @@
+Get New Event Request from Email - Technical Overview
+Overview
+The Get New Event Request from Email function in the Calendar Invite Server (CIS) processes event creation, updates, and cancellations received via email. It extracts event details, determines the request type, and triggers the appropriate event processing flow using AWS services.
+AWS Services Utilized
+●	AWS Lambda: Handles the processing of email-based event requests.
+●	Amazon S3: Stores email content for processing.
+●	Amazon SNS (Simple Notification Service): Sends notifications for event processing (creation, update, cancellation).
+●	Amazon SQS (Simple Queue Service): Manages event request messages in the queue.
+Functionality Breakdown
+1. Event Processing Flow
+1.	Trigger: The function is triggered by an SQS event linked to an S3 upload notification.
+2.	Extract Email Data:
+○	Retrieves the email file from S3.
+○	Extracts event request details using the iCal format.
+3.	Process Event Request:
+○	Determines the request method (request, update, cancel).
+○	Routes the request to the appropriate SNS topic for further processing.
+4.	Cleanup:
+○	Deletes successfully processed messages from SQS.
+2. Key Functions
+lambda_handler(event, _)
+●	Iterates through each record in the SQS event.
+●	Calls process_request_from to extract and process event requests.
+process_request_from(record)
+●	Extracts email content and event UID.
+●	Determines the event request type and routes it accordingly.
+●	Deletes successfully processed messages from SQS.
+extract_event_request_from(email, event_request_uid)
+●	Uses the iCal library to parse event request details from the email.
+●	Standardizes event field formats.
+process_event_request_by_method(event_request)
+●	Routes the request based on its method (request, update, cancel).
+event_request_is_valid(event_request)
+●	Checks if the method is one of the approved request types.
+cancel_event_for(event_request)
+●	Publishes a SNS message for event cancellation processing.
+create_event_record_for(event_request)
+●	Publishes a SNS message for new event creation.
+update_event_for(event_request)
+●	Publishes a SNS message for updating an existing event.
+notify_user_of_request_failure_for(event_request)
+●	Sends an SNS notification if the request is invalid or fails.
+delete_successfully_processed_sqs(message)
+●	Removes successfully processed messages from SQS to prevent retries.
+3. Data Handling
+Event Request Data Format
+●	Source: Extracted from an email stored in S3.
+●	Request Methods Supported:
+○	request: Creates a new event.
+○	update: Updates an existing event.
+○	cancel: Cancels an event.
+DynamoDB Records (Referenced but Not Updated in This Function)
+●	Event UID Lookup:
+○	Used for identifying the corresponding event.
+Environmental Variables Used
+●	REGION: AWS Region for execution.
+●	NEW_EVENT_REQUEST: SNS topic ARN for new event requests.
+●	EVENT_UPDATE: SNS topic ARN for event updates.
+●	EVENT_CANCELLATION: SNS topic ARN for event cancellations.
+●	FAILED_EVENT_CREATE: SNS topic ARN for failed event processing.
+●	SQS_URL: URL of the SQS queue for processing event requests.
+Error Handling
+●	Invalid Event Requests: If the request does not contain a valid method, an SNS notification is sent to the requester.
+●	Processing Failures: Errors are logged, and failed tasks remain in SQS for retry.
+●	Exception Logging: Logs errors to facilitate debugging.
+
+Summary
+The Get New Event Request from Email function ensures that event requests received via email are extracted, validated, and processed efficiently. By leveraging AWS Lambda, S3, SQS, and SNS, the function enables automated handling of event creation, updates, and cancellations.
