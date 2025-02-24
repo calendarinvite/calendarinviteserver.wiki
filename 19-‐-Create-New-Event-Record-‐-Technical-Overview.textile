@@ -1,0 +1,73 @@
+19 - Create New Event Record - Technical Overview
+Overview
+The Create New Event Record function in the Calendar Invite Server (CIS) is responsible for processing event creation requests. It validates the organizer, stages the event, stores it in DynamoDB, and triggers notifications using SNS. The function ensures that only authorized organizers can create events, manages event limits, and tracks event statistics.
+AWS Services Utilized
+●	AWS Lambda: Executes the function on event trigger.
+●	Amazon DynamoDB: Stores event records, organizer details, and statistics.
+●	Amazon SNS (Simple Notification Service): Sends notifications for new events and event updates.
+●	Amazon SQS (Simple Queue Service): Manages incoming event creation requests.
+Functionality Breakdown
+1. Event Processing Flow
+1.	The function is triggered by an SQS event.
+2.	It retrieves and validates the organizer details.
+3.	If the organizer is authorized, the event data is staged.
+4.	The event record is stored in DynamoDB using transactional writes.
+5.	Notifications for event creation or updates are published to SNS.
+6.	Successfully processed messages are removed from SQS.
+2. Key Functions
+lambda_handler(event, _)
+●	Handles incoming SQS messages.
+●	Processes each record for event creation.
+●	Logs errors and tracks failed tasks for retries.
+process_request_from(record)
+●	Extracts event data from the incoming request.
+●	Retrieves organizer details and verifies authorization.
+●	Stages the event and writes it to DynamoDB.
+get_organizer_details(request)
+●	Retrieves organizer email, subscription status, and event statistics.
+organizer_can_send(organizer)
+●	Validates the organizer's ability to create an event:
+○	Checks if the account is suspended.
+○	Ensures the organizer has available event slots.
+○	Bypasses throttling for paid accounts.
+create_new_event_record(event, staged_event, organizer)
+●	Uses DynamoDB Transactions to:
+○	Create a lookup entry for the event’s original UID.
+○	Store the main event record.
+○	Initialize event statistics.
+○	Update the organizer’s event count.
+●	Sends a notification for a new or updated event.
+stage_request_from(event)
+●	Formats event data before storage in DynamoDB.
+●	Converts timestamps to epoch format.
+●	Sets invite limits and assigns event metadata.
+send_notification_of_new_event(event, organizer)
+●	Publishes an SNS notification for event creation.
+delete_successfully_processed_sqs(message)
+●	Removes processed SQS messages to prevent retries.
+3. DynamoDB Records
+Event Record
+●	pk: event#<uid>
+●	sk: event#<uid>
+●	Stores event metadata (timestamps, status, organizer details, etc.).
+Organizer Statistics
+●	pk: organizer#<email>
+●	sk: organizer_statistics#<email>
+●	Tracks the number of events sent, RSVP responses, and other key metrics.
+Original Event Lookup
+●	pk: original_event#<original_uid>
+●	sk: original_event#<original_uid>
+●	Maps the original UID to the system-generated UID.
+Environmental Variables Used
+●	REGION: AWS Region for execution.
+●	DYNAMODB_TABLE: The table where event data is stored.
+●	NEW_EVENT_CREATED: SNS topic ARN for event creation notifications.
+●	EVENT_UPDATED: SNS topic ARN for event updates.
+●	EVENT_LIMIT_REACHED: SNS topic ARN for event limit warnings.
+●	EVENT_INVITE_LIMIT: Maximum invitees per event.
+●	SQS_URL: URL of the SQS queue for event creation requests.
+Error Handling
+●	Failure Cases: If an error occurs, failed tasks remain in SQS for automatic retry.
+●	Exception Logging: Errors are logged to track failures and debugging.
+Summary
+The Create New Event Record function provides a structured method for handling event creation in the Calendar Invite Server. By utilizing AWS Lambda, DynamoDB, SNS, and SQS, the function ensures scalable, reliable event processing with built-in authorization, event limits, and notifications. Proper validation, logging, and retry mechanisms contribute to a robust event management system.
