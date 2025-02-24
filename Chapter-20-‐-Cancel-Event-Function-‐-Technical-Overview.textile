@@ -1,0 +1,53 @@
+Cancel Event Function - Technical Overview
+Overview
+The Cancel Event Function is a core component of the Calendar Invite Server (CIS), designed to handle event cancellations efficiently. This function ensures that events are properly marked as canceled, updates the event records in DynamoDB, and notifies relevant systems via AWS SNS and SQS.
+AWS Services Utilized
+●	AWS Lambda: Executes the function when triggered.
+●	Amazon DynamoDB: Stores and updates event records.
+●	Amazon SNS (Simple Notification Service): Sends notifications when an event is canceled.
+●	Amazon SQS (Simple Queue Service): Handles event cancellation messages in the processing queue.
+Functionality Breakdown
+1. Event Processing Flow
+1.	The function is triggered by an event from AWS SQS.
+2.	It retrieves the original event using the UID stored in DynamoDB.
+3.	If the event is not already canceled, it updates its status to "cancelled".
+4.	The function stages the updated event data.
+5.	A cancellation notification is sent via SNS.
+6.	The successfully processed message is deleted from the SQS queue.
+2. Key Functions
+lambda_handler(event, _)
+●	Handles incoming records from SQS.
+●	Processes each event cancellation request.
+●	Logs errors if any tasks fail.
+●	Returns a completion status.
+process_request_from(record)
+●	Retrieves the event UID from the message payload.
+●	Fetches the event details from DynamoDB.
+●	Checks if the event is already canceled.
+●	If not, updates the event record and sends a cancellation notification.
+get_event_uid_from(uid)
+●	Queries DynamoDB to retrieve the event record based on its UID.
+event_is_not_cancelled(event)
+●	Returns True if the event is not already marked as canceled.
+cancel_event(event)
+●	Updates the event record in DynamoDB:
+○	Sets status = "cancelled"
+○	Updates dtstamp and last_modified timestamps.
+○	Increments the event sequence number.
+●	Uses DynamoDB update_item() API to persist changes.
+send_notification_of_cancelled(event)
+●	Publishes an SNS message to notify subscribed systems of the cancellation.
+delete_successfully_processed_sqs(message)
+●	Removes the processed SQS message to prevent reprocessing.
+cleanup_all(tasks)
+●	Ensures failed tasks trigger retries by throwing an exception.
+Environmental Variables Used
+●	REGION: AWS Region for service execution.
+●	DYNAMODB_TABLE: The name of the DynamoDB table storing event records.
+●	EVENT_CANCELLED: SNS topic ARN for cancellation notifications.
+●	SQS_URL: URL of the SQS queue for event processing.
+Error Handling
+●	Failure Cases: If an error occurs while processing an event, the task counter tracks failures, and failed messages remain in SQS for retry.
+●	Exception Logging: Errors are logged, ensuring debugging and issue resolution.
+Summary
+The Cancel Event Function provides a structured approach to handling event cancellations in CIS. By leveraging AWS Lambda, DynamoDB, SNS, and SQS, the function ensures seamless and scalable event management. Proper logging, notification, and error handling mechanisms ensure reliability and maintainability.
