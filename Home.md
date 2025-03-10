@@ -1,5 +1,4 @@
-Welcome to the calendar invite server wiki! [Calendar invite Server Code](https://form.jotform.com/222486444430151)
-
+Welcome to the calendar invite server wiki! 
 The Front End and the Backend for the Calendar Invite Server. 
 
 The Front End is showcased by a Free Application called Calendarsnack.com. 
